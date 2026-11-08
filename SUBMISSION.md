@@ -1,6 +1,6 @@
 # Public plugin submission notes
 
-Submission type: **Skills only**. The browser workflow calls the AdsCrawl HTTPS API from the user's Codex environment using an existing `ADSCRAWL_API_KEY` or a key authorized through the [AdsCrawl agent flow](https://api.adscrawl.net/auth.md) and stored in a private user environment file. It does not include an MCP server or an existing integration ID.
+Submission type: **With MCP**. The plugin connects to `https://api.adscrawl.net/mcp` over Streamable HTTP and declares API-key authentication through the `x-api-key` header. No credential is included in the package. The bundled skill prefers MCP tools and retains the direct Python command as a desktop fallback.
 
 Suggested listing:
 
@@ -14,7 +14,7 @@ Suggested listing:
 - Terms of service: <https://www.adscrawl.net/terms-of-service/>
 - Category: Developer Tools
 
-The submission owner must select a verified developer or business identity, choose supported regions, and supply a review account or API key through the private portal. Do not commit test credentials here.
+The submission owner must select a verified developer or business identity and choose supported regions. The current OpenAI submission portal does not accept custom-header API-key credentials for MCP connection, so public submission requires AdsCrawl OAuth support or coordination with OpenAI. Do not commit test credentials here.
 
 ## Positive review cases
 

@@ -1,7 +1,7 @@
 {
   "name": "adscrawl",
-  "version": "0.1.4",
-  "description": "Read rendered web pages and capture screenshots with AdsCrawl browsers.",
+  "version": "0.2.0",
+  "description": "Read rendered web pages, capture screenshots, and control remote browser sessions with AdsCrawl.",
   "author": {
     "name": "AdsCrawl",
     "url": "https://www.adscrawl.net"
@@ -14,17 +14,17 @@
   "interface": {
     "displayName": "AdsCrawl",
     "shortDescription": "Render pages and screenshots",
-    "longDescription": "AdsCrawl lets Codex fetch browser-rendered Markdown, HTML and article data, capture PNG screenshots, and use remote browser sessions for interactive work.",
+    "longDescription": "AdsCrawl lets Codex fetch browser-rendered content, capture screenshots, and control remote browser sessions through the AdsCrawl MCP server.",
     "developerName": "AdsCrawl",
     "category": "Developer Tools",
-    "capabilities": ["Read", "Write"],
+    "capabilities": ["Read", "Write", "Interactive"],
     "websiteURL": "https://www.adscrawl.net/",
     "privacyPolicyURL": "https://www.adscrawl.net/privacy-policy/",
     "termsOfServiceURL": "https://www.adscrawl.net/terms-of-service/",
     "defaultPrompt": [
       "Read https://www.adscrawl.net/ as rendered Markdown and summarize it.",
       "Capture a full-page screenshot of https://www.adscrawl.net/.",
-      "Get the rendered HTML of https://www.adscrawl.net/ and list its main links."
+      "Open https://www.adscrawl.net/ in a remote browser session and show its current state."
     ],
     "brandColor": "#111827",
     "composerIcon": "./assets/icon.png",

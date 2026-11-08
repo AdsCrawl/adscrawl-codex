@@ -66,7 +66,7 @@ def auth_request(endpoint: str, body: dict) -> tuple[int, dict, object]:
     request = Request(
         AUTH_API + endpoint,
         data=json.dumps(body, separators=(",", ":")).encode("utf-8"),
-        headers={"Content-Type": "application/json", "User-Agent": "adscrawl-codex/0.1.4"},
+        headers={"Content-Type": "application/json", "User-Agent": "adscrawl-codex/0.2.0"},
         method="POST",
     )
     try:
@@ -242,7 +242,7 @@ def run(args: argparse.Namespace) -> None:
     request = Request(
         api.rstrip("/") + endpoint,
         data=json.dumps(body, separators=(",", ":")).encode("utf-8"),
-        headers={"Content-Type": "application/json", "X-API-Key": key, "User-Agent": "adscrawl-codex/0.1.4"},
+        headers={"Content-Type": "application/json", "X-API-Key": key, "User-Agent": "adscrawl-codex/0.2.0"},
         method="POST",
     )
     try:

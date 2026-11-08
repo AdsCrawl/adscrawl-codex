@@ -1,6 +1,6 @@
 # AdsCrawl for Codex
 
-AdsCrawl adds browser-rendered page reading and screenshots to Codex. The plugin bundles an `adscrawl-browser` skill and a Python 3.9+ command that uses only the standard library. It calls the AdsCrawl API using your `ADSCRAWL_API_KEY` and does not bundle credentials.
+AdsCrawl adds browser-rendered page reading, screenshots, and remote browser sessions to Codex. The plugin connects to the hosted AdsCrawl MCP server and also bundles a Python 3.9+ fallback command. It never bundles credentials.
 
 ## Features
 
@@ -11,7 +11,7 @@ AdsCrawl adds browser-rendered page reading and screenshots to Codex. The plugin
 
 ## Requirements
 
-Create an [AdsCrawl account](https://app.adscrawl.net/register/) or sign in when prompted. After installing the plugin, ask Codex to connect your AdsCrawl account, or run the auth command below. It opens a short-lived approval flow described in the [AdsCrawl agent authentication guide](https://api.adscrawl.net/auth.md). You approve an existing or new API key in your own browser; the plugin saves it privately at `~/.config/adscrawl/codex.env` with `0600` permissions. An existing `ADSCRAWL_API_KEY` environment variable is reused. Requests can consume AdsCrawl credits. Python 3.9+ is required for the bundled command.
+Create an [AdsCrawl account](https://app.adscrawl.net/register/) and connect the MCP server when Codex prompts during plugin setup. Enter the API key only in the host's secure connection prompt; the plugin declares the required `x-api-key` header without storing a credential in its files. Requests can consume AdsCrawl credits. Python 3.9+ is required only for the fallback command.
 
 ## Install from the repository marketplace
 
@@ -29,13 +29,13 @@ codex plugin marketplace add /path/to/adscrawl-codex
 codex plugin add adscrawl@adscrawl
 ```
 
-From a repository checkout, connect your account when first using the plugin. If you installed it from the marketplace without a checkout, ask Codex to connect AdsCrawl for you:
+The hosted MCP server is the primary integration. If MCP is unavailable and you are working from a repository checkout, connect the fallback command separately:
 
 ```bash
 python3 plugins/adscrawl/scripts/adscrawl.py auth
 ```
 
-The command asks for your account email and a project name, then prints a link for you to approve. It never asks for your password or prints the resulting API key.
+The fallback command asks for your account email and a project name, then prints a link for you to approve. It never asks for your password or prints the resulting API key.
 
 ## Direct command
 
