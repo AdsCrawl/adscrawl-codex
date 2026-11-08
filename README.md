@@ -13,6 +13,8 @@ AdsCrawl adds browser-rendered page reading, screenshots, and remote browser ses
 
 Create an [AdsCrawl account](https://app.adscrawl.net/register/) and connect the MCP server when Codex prompts during plugin setup. Enter the API key only in the host's secure connection prompt; the plugin declares the required `x-api-key` header without storing a credential in its files. Requests can consume AdsCrawl credits. Python 3.9+ is required only for the fallback command.
 
+Current Codex desktop builds that use the compatibility manifest read the key from the `ADSCRAWL_API_KEY` environment variable. Set it before starting Codex, then start a new task after installing or upgrading the plugin. Newer hosts use the portable MCP authentication declaration in `mcp.json` and can collect the key through their connection UI.
+
 ## Install from the repository marketplace
 
 Install the plugin from this public GitHub repository:
@@ -26,6 +28,13 @@ Start a new Codex task after installation so the bundled skill is loaded. You ca
 
 ```bash
 codex plugin marketplace add /path/to/adscrawl-codex
+codex plugin add adscrawl@adscrawl
+```
+
+After updating an existing installation, run:
+
+```bash
+codex plugin marketplace upgrade adscrawl
 codex plugin add adscrawl@adscrawl
 ```
 

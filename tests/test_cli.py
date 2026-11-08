@@ -13,6 +13,7 @@ from urllib.error import HTTPError
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "plugins/adscrawl/scripts/adscrawl.py"
+PLUGIN_ROOT = SCRIPT.parents[1]
 SPEC = importlib.util.spec_from_file_location("adscrawl_plugin_cli", SCRIPT)
 cli = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(cli)
@@ -177,6 +178,21 @@ class CLITests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "denied"):
                     cli.run(cli.parser().parse_args(["auth", "--email", "user@example.com", "--project-name", "My project"]))
             self.assertFalse(credentials.exists())
+
+    def test_portable_and_compatibility_mcp_manifests(self):
+        portable_plugin = json.loads((PLUGIN_ROOT / "plugin.json").read_text())
+        compatibility_plugin = json.loads((PLUGIN_ROOT / ".codex-plugin/plugin.json").read_text())
+        portable_mcp = json.loads((PLUGIN_ROOT / "mcp.json").read_text())
+        compatibility_mcp = json.loads((PLUGIN_ROOT / ".mcp.json").read_text())
+
+        self.assertEqual(portable_plugin["version"], "0.2.1")
+        self.assertEqual(compatibility_plugin["version"], portable_plugin["version"])
+        self.assertEqual(compatibility_plugin["mcpServers"], "./.mcp.json")
+        self.assertEqual(portable_mcp["mcpServers"]["adscrawl"]["url"], "https://api.adscrawl.net/mcp")
+        legacy_server = compatibility_mcp["mcpServers"]["adscrawl"]
+        self.assertEqual(legacy_server["url"], "https://api.adscrawl.net/mcp")
+        self.assertEqual(legacy_server["env_http_headers"], {"x-api-key": "ADSCRAWL_API_KEY"})
+        self.assertNotIn("http_headers", legacy_server)
 
 
 if __name__ == "__main__":
