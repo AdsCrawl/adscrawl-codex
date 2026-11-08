@@ -66,7 +66,7 @@ Run `python3 plugins/adscrawl/scripts/adscrawl.py <command> --help` for the avai
 python3 -m unittest discover -s tests -v
 ```
 
-The tests use an in-process fake response and do not call AdsCrawl or consume credits. The Codex compatibility manifest is at `plugins/adscrawl/.codex-plugin/plugin.json`; the marketplace catalog is at `.agents/plugins/marketplace.json`.
+The tests use an in-process fake response and do not call AdsCrawl or consume credits. `plugins/adscrawl/` is the portable Agent Plugins package used for ZIP submission. `plugins/adscrawl-codex/` is the current Codex Git Marketplace compatibility package; it omits the portable root manifest so Codex loads its custom-header MCP configuration. The marketplace catalog is at `.agents/plugins/marketplace.json`.
 
 ## Public directory status
 

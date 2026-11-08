@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "adscrawl": {
+      "type": "http",
+      "url": "https://api.adscrawl.net/mcp",
+      "env_http_headers": {
+        "x-api-key": "ADSCRAWL_API_KEY"
+      }
+    }
+  }
+}

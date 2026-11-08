@@ -1,6 +1,6 @@
 {
   "name": "adscrawl",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Read rendered web pages, capture screenshots, and control remote browser sessions with AdsCrawl.",
   "author": {
     "name": "AdsCrawl",

@@ -14,6 +14,7 @@ from urllib.error import HTTPError
 
 SCRIPT = Path(__file__).resolve().parents[1] / "plugins/adscrawl/scripts/adscrawl.py"
 PLUGIN_ROOT = SCRIPT.parents[1]
+CODEX_PLUGIN_ROOT = PLUGIN_ROOT.parent / "adscrawl-codex"
 SPEC = importlib.util.spec_from_file_location("adscrawl_plugin_cli", SCRIPT)
 cli = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(cli)
@@ -185,7 +186,7 @@ class CLITests(unittest.TestCase):
         portable_mcp = json.loads((PLUGIN_ROOT / "mcp.json").read_text())
         compatibility_mcp = json.loads((PLUGIN_ROOT / ".mcp.json").read_text())
 
-        self.assertEqual(portable_plugin["version"], "0.2.1")
+        self.assertEqual(portable_plugin["version"], "0.2.2")
         self.assertEqual(compatibility_plugin["version"], portable_plugin["version"])
         self.assertEqual(compatibility_plugin["mcpServers"], "./.mcp.json")
         self.assertEqual(portable_mcp["mcpServers"]["adscrawl"]["url"], "https://api.adscrawl.net/mcp")
@@ -193,6 +194,25 @@ class CLITests(unittest.TestCase):
         self.assertEqual(legacy_server["url"], "https://api.adscrawl.net/mcp")
         self.assertEqual(legacy_server["env_http_headers"], {"x-api-key": "ADSCRAWL_API_KEY"})
         self.assertNotIn("http_headers", legacy_server)
+
+    def test_codex_marketplace_uses_legacy_compatibility_package(self):
+        marketplace = json.loads((PLUGIN_ROOT.parents[1] / ".agents/plugins/marketplace.json").read_text())
+        self.assertEqual(marketplace["plugins"][0]["source"]["path"], "./plugins/adscrawl-codex")
+        self.assertFalse((CODEX_PLUGIN_ROOT / "plugin.json").exists())
+        self.assertFalse((CODEX_PLUGIN_ROOT / "mcp.json").exists())
+        for relative in (
+            ".codex-plugin/plugin.json",
+            ".mcp.json",
+            "LICENSE",
+            "assets/icon.png",
+            "scripts/adscrawl.py",
+            "skills/adscrawl-browser/SKILL.md",
+        ):
+            self.assertEqual(
+                (CODEX_PLUGIN_ROOT / relative).read_bytes(),
+                (PLUGIN_ROOT / relative).read_bytes(),
+                relative,
+            )
 
 
 if __name__ == "__main__":

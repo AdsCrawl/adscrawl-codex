@@ -8,7 +8,7 @@
       "name": "adscrawl",
       "source": {
         "source": "local",
-        "path": "./plugins/adscrawl"
+        "path": "./plugins/adscrawl-codex"
       },
       "policy": {
         "installation": "AVAILABLE",
