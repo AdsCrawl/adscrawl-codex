@@ -196,7 +196,7 @@ def parser() -> argparse.ArgumentParser:
         command.add_argument("--wait-until", choices=("domcontentloaded", "load", "networkidle"))
         command.add_argument("--country", help="Uppercase managed routing country code")
         command.add_argument("--timeout-ms", type=int, default=60000)
-    commands.choices["render"].add_argument("--format", choices=("markdown", "html", "article"), default="markdown")
+    commands.choices["render"].add_argument("--format", choices=("markdown", "html", "json", "article"), default="markdown")
     screenshot = commands.choices["screenshot"]
     screenshot.add_argument("--width", type=int, default=1440)
     screenshot.add_argument("--height", type=int, default=900)
@@ -246,7 +246,7 @@ def run(args: argparse.Namespace) -> None:
         method="POST",
     )
     try:
-        with build_opener(NoRedirect()).open(request, timeout=max(90, args.timeout_ms / 1000 + 15)) as response:
+        with build_opener(NoRedirect()).open(request, timeout=max(90, args.timeout_ms / 1000 + 40)) as response:
             payload = response.read()
     except HTTPError as exc:
         detail = exc.read(4096).decode("utf-8", errors="replace").replace(key, "[REDACTED]")
@@ -255,16 +255,36 @@ def run(args: argparse.Namespace) -> None:
         raise RuntimeError(f"AdsCrawl connection failed: {exc.reason}") from None
 
     if args.command == "screenshot":
-        if not payload.startswith(PNG_SIGNATURE):
-            raise RuntimeError("AdsCrawl returned an invalid PNG screenshot")
-    elif args.format == "article":
         try:
-            article = json.loads(payload)
+            result = json.loads(payload)
+            image_url = result.get("screenshot") if isinstance(result, dict) else None
+            if not isinstance(image_url, str):
+                raise ValueError
+            parsed = urlsplit(image_url)
+            if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
+                    or parsed.password is not None or parsed.fragment or any(c.isspace() for c in image_url)):
+                raise ValueError
+        except (ValueError, TypeError):
+            raise RuntimeError("AdsCrawl returned an invalid screenshot URL response") from None
+        # The screenshot URL is public. Never forward account credentials to it.
+        image_request = Request(image_url, headers={"Accept": "image/png"}, method="GET")
+        try:
+            with build_opener(NoRedirect()).open(image_request, timeout=30) as response:
+                payload = response.read(8 * 1024 * 1024 + 1)
+        except HTTPError as exc:
+            raise RuntimeError(f"Screenshot download failed: HTTP {exc.code}") from None
+        except (URLError, OSError):
+            raise RuntimeError("Screenshot download failed") from None
+        if len(payload) > 8 * 1024 * 1024 or not payload.startswith(PNG_SIGNATURE):
+            raise RuntimeError("AdsCrawl returned an invalid or oversized PNG screenshot")
+    elif args.format in ("json", "article"):
+        try:
+            extracted = json.loads(payload)
         except json.JSONDecodeError:
-            raise RuntimeError("AdsCrawl returned invalid article JSON") from None
-        if not isinstance(article, dict) or not isinstance(article.get("textContent"), str):
-            raise RuntimeError("AdsCrawl returned an unexpected article shape")
-        payload = (json.dumps(article, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            raise RuntimeError("AdsCrawl returned invalid extraction JSON") from None
+        if not isinstance(extracted, dict):
+            raise RuntimeError("AdsCrawl returned a non-object JSON extraction")
+        payload = (json.dumps(extracted, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     elif not payload.strip():
         raise RuntimeError("AdsCrawl returned empty page content")
 

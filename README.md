@@ -4,10 +4,10 @@ AdsCrawl adds browser-rendered page reading, screenshots, and remote browser ses
 
 ## Features
 
-- Render a URL as Markdown, HTML, or structured article JSON.
-- Capture a full-page or viewport PNG screenshot.
+- Render a URL as Markdown, HTML, or extracted JSON.
+- Capture a full-page or viewport PNG via the screenshot JSON response and a credential-free image GET.
 - Select a managed country route and navigation wait strategy.
-- Use AdsCrawl CDP sessions for interactive browser work through your project's browser automation library.
+- Use temporary CDP sessions or persistent Cloud Browser CDP + Live handoff through your project’s browser automation library.
 
 ## Requirements
 

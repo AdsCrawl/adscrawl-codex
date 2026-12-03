@@ -57,7 +57,10 @@ class SequenceOpener:
 
     def open(self, request, timeout):
         self.requests.append(request)
-        return next(self.responses)
+        response = next(self.responses)
+        if isinstance(response, Exception):
+            raise response
+        return response
 
 
 class CLITests(unittest.TestCase):
@@ -80,13 +83,45 @@ class CLITests(unittest.TestCase):
             self.assertEqual(opener.request.get_header("X-api-key"), "test-secret")
 
             output = Path(temp_dir) / "page.png"
-            opener = Opener(PNG)
+            opener = SequenceOpener([Response(json.dumps({"screenshot":"https://static.adscrawl.net/test.png"}).encode()), Response(PNG)])
             self.run_cli(["screenshot", "--url", "https://example.com/", "--viewport-only", "--output", str(output)], opener)
             self.assertEqual(output.read_bytes(), PNG)
-            body = json.loads(opener.request.data)
-            self.assertEqual(opener.request.full_url, "http://127.0.0.1:8123/screenshot")
+            body = json.loads(opener.requests[0].data)
+            self.assertEqual(opener.requests[0].full_url, "http://127.0.0.1:8123/screenshot")
+            self.assertEqual(opener.requests[1].get_method(), "GET")
+            self.assertEqual(opener.requests[1].full_url, "https://static.adscrawl.net/test.png")
+            self.assertIsNone(opener.requests[1].get_header("X-api-key"))
+            self.assertIsNone(opener.requests[1].get_header("Cookie"))
             self.assertEqual(body["viewport"], {"width": 1440, "height": 900})
             self.assertFalse(body["fullPage"])
+
+    def test_screenshot_failure_never_saves_json_or_overwrites_existing_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "page.png"
+            output.write_bytes(b"existing")
+            invalid = [b"not-json", b"{}", b"[]", b'{"screenshot":"http://example.com/x.png"}',
+                       b'{"screenshot":"https://user:password@example.com/x.png"}']
+            for payload in invalid:
+                with self.assertRaisesRegex(RuntimeError, "screenshot URL"):
+                    self.run_cli(["screenshot", "--url", "https://example.com", "--output", str(output)], Opener(payload))
+                self.assertEqual(output.read_bytes(), b"existing")
+            image_error = HTTPError("https://static.adscrawl.net/x.png", 503, "Unavailable", {}, io.BytesIO(b"error"))
+            for response in [Response(b"<html>error</html>"), image_error]:
+                opener = SequenceOpener([Response(b'{"screenshot":"https://static.adscrawl.net/x.png"}'), response])
+                with self.assertRaises(RuntimeError):
+                    self.run_cli(["screenshot", "--url", "https://example.com", "--output", str(output)], opener)
+                self.assertEqual(output.read_bytes(), b"existing")
+
+    def test_json_extraction_has_no_fixed_article_schema(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "result.json"
+            for mode in ("json", "article"):
+                opener = Opener(b'{"product":"Example","price":12}')
+                self.run_cli(["render", "--url", "https://example.com", "--format", mode, "--output", str(output)], opener)
+                self.assertEqual(json.loads(output.read_text()), {"product":"Example", "price":12})
+                self.assertEqual(json.loads(opener.request.data)["contentMode"], "json")
+            with self.assertRaisesRegex(RuntimeError, "non-object"):
+                self.run_cli(["render", "--url", "https://example.com", "--format", "json", "--output", str(output)], Opener(b'[]'))
 
     def test_missing_key_and_error_body_redaction(self):
         with self.assertRaisesRegex(ValueError, "ADSCRAWL_API_KEY"):
