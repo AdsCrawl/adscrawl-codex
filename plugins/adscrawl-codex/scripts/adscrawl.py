@@ -66,7 +66,7 @@ def auth_request(endpoint: str, body: dict) -> tuple[int, dict, object]:
     request = Request(
         AUTH_API + endpoint,
         data=json.dumps(body, separators=(",", ":")).encode("utf-8"),
-        headers={"Content-Type": "application/json", "User-Agent": "adscrawl-codex/0.2.2"},
+        headers={"Content-Type": "application/json", "User-Agent": "adscrawl-codex/0.2.3"},
         method="POST",
     )
     try:
@@ -195,7 +195,7 @@ def parser() -> argparse.ArgumentParser:
         command.add_argument("--output", type=Path)
         command.add_argument("--wait-until", choices=("domcontentloaded", "load", "networkidle"))
         command.add_argument("--country", help="Uppercase managed routing country code")
-        command.add_argument("--timeout-ms", type=int, default=60000)
+        command.add_argument("--timeout-ms", type=int, default=120000)
     commands.choices["render"].add_argument("--format", choices=("markdown", "html", "json", "article"), default="markdown")
     screenshot = commands.choices["screenshot"]
     screenshot.add_argument("--width", type=int, default=1440)
@@ -242,11 +242,11 @@ def run(args: argparse.Namespace) -> None:
     request = Request(
         api.rstrip("/") + endpoint,
         data=json.dumps(body, separators=(",", ":")).encode("utf-8"),
-        headers={"Content-Type": "application/json", "X-API-Key": key, "User-Agent": "adscrawl-codex/0.2.2"},
+        headers={"Content-Type": "application/json", "X-API-Key": key, "User-Agent": "adscrawl-codex/0.2.3"},
         method="POST",
     )
     try:
-        with build_opener(NoRedirect()).open(request, timeout=max(90, args.timeout_ms / 1000 + 40)) as response:
+        with build_opener(NoRedirect()).open(request, timeout=max(160, args.timeout_ms / 1000 + 40)) as response:
             payload = response.read()
     except HTTPError as exc:
         detail = exc.read(4096).decode("utf-8", errors="replace").replace(key, "[REDACTED]")

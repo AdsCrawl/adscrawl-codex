@@ -17,6 +17,8 @@ Current Codex desktop builds that use the compatibility manifest read the key fr
 
 ## Install from the repository marketplace
 
+The working tree prepares **0.2.3**. It is not a published marketplace release yet. To test this revision, add this local checkout as the marketplace using the local command below. Remote installation receives the version currently committed upstream.
+
 Install the plugin from this public GitHub repository:
 
 ```bash
@@ -67,6 +69,12 @@ python3 -m unittest discover -s tests -v
 ```
 
 The tests use an in-process fake response and do not call AdsCrawl or consume credits. `plugins/adscrawl/` is the portable Agent Plugins package used for ZIP submission. `plugins/adscrawl-codex/` is the current Codex Git Marketplace compatibility package; it omits the portable root manifest so Codex loads its custom-header MCP configuration. The marketplace catalog is at `.agents/plugins/marketplace.json`.
+
+### API contract update in 0.2.3
+
+Screenshot requests parse the JSON URL response and download PNG without forwarding the API key. JSON extraction accepts any top-level object; `article` is a deprecated alias and does not promise fixed article fields. The default HTTP budget is 160 seconds. Persistent browser guidance uses Create → Start, nullable CDP links, owner-authenticated Live handoff, connection-bound file leases, and Stop followed by confirmation of `stopped`.
+
+Keep both plugin packages identical for shared scripts and skills. After publishing, upgrade the marketplace and reinstall using the commands above, then start a new task and check that the loaded skill path contains `0.2.3`. Do not edit installed cache files to simulate an upgrade.
 
 ## Public directory status
 

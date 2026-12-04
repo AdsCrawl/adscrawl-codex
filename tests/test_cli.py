@@ -221,7 +221,7 @@ class CLITests(unittest.TestCase):
         portable_mcp = json.loads((PLUGIN_ROOT / "mcp.json").read_text())
         compatibility_mcp = json.loads((PLUGIN_ROOT / ".mcp.json").read_text())
 
-        self.assertEqual(portable_plugin["version"], "0.2.2")
+        self.assertEqual(portable_plugin["version"], "0.2.3")
         self.assertEqual(compatibility_plugin["version"], portable_plugin["version"])
         self.assertEqual(compatibility_plugin["mcpServers"], "./.mcp.json")
         self.assertEqual(portable_mcp["mcpServers"]["adscrawl"]["url"], "https://api.adscrawl.net/mcp")
