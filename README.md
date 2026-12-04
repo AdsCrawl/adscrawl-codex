@@ -17,7 +17,7 @@ Current Codex desktop builds that use the compatibility manifest read the key fr
 
 ## Install from the repository marketplace
 
-The working tree prepares **0.2.3**. It is not a published marketplace release yet. To test this revision, add this local checkout as the marketplace using the local command below. Remote installation receives the version currently committed upstream.
+Version **0.2.3** supports the current screenshot and JSON contracts, cloud-browser file leases, and separate task/HTTP deadlines. Upgrade the marketplace and reinstall to refresh an existing installation.
 
 Install the plugin from this public GitHub repository:
 
